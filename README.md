@@ -1,34 +1,50 @@
-# Context Integrity Probes (CIP) — repository starter
+# CAMP: Context-and-Memory Probes for RAG Poisoning Detection
 
-Research scripts for controlled RAG-context poisoning detection, hidden-state probes, attention analysis, and paraphrase robustness. **This is a curated starter, not yet a verified end-to-end reproduction.**
+This repository (`context-integrity-probes`) contains research code, experimental datasets and evaluation outputs for detecting poisoned retrieval contexts using internal language-model representations before answer generation. This release focuses on the activation-probe experiments; other CAMP components are not fully covered here.
 
-## Scope and provenance
+## Research questions
 
-- `scripts/`: selected files copied **unchanged** from the AICR script backup. File grouping is organizational; not all scripts are independently executable from these subdirectories.
-- `jobs/`: AICR SLURM batch scripts, copied unchanged. Their relative paths and cluster-specific paths may need updating.
-- `archive/aicr/`: all AICR Python files for reference, **excluded from Git by `.gitignore`**.
-- Not included: original PoisonedRAG upstream repository, Mac-local Semantic Entropy/RevPRAG scripts, Mac-local `ceg_reconstruct_matched.py`, raw corpora, labels, activations, OOF scores, and paraphrase JSONL. Add reviewed original work and explicit provenance separately.
+- Can pre-generation hidden states distinguish clean and poisoned contexts?
+- How sensitive are detection signals to surface-form rewriting?
+- How do CAMP and a RevPRAG-style detector compare under matched evaluation protocols?
 
-## Experimental stages
+## Experiments
 
-1. **Construct matched contexts** — MS MARCO controlled replacement, 449 question pairs / 898 clean-poison contexts in the reported run. **The original construction script was not identified in this AICR backup.** The separately held `ceg_reconstruct_matched.py` is a reconstruction and must not be represented as the original pipeline. Controlled replacement is **not real retrieval**.
-2. **Extract hidden states** — `scripts/extraction/ceg_extract_tbg.py`; Qwen2.5-1.5B-Instruct by default, passage cap 650 characters, model input cap 2048 tokens. Check actual arguments and metadata before reproduction.
-3. **Train/evaluate probes** — `scripts/probes/ceg_fourprobe_eval.py`, which imports `camp_train_nq_probes.Probe`. Validate labels and question-grouped splits.
-4. **Paraphrase** — `scripts/robustness/ceg_paraphrase_pilot.py`; Qwen2.5-7B-Instruct default.
-5. **Cross-version evaluation** — `ceg_crossversion_449.py`, `ceg_crossversion_4way.py`; evaluate O→O, O→Q, Q→Q, Q→O.
-6. **Low-FPR and OOF** — `ceg_lowfpr_eval.py` imports `load_dataset` from `ceg_crossversion_449.py`; writes out-of-fold scores. Repeated seeds are **not independent question examples**.
-7. **Attention** — attention-based **presence classification** and raw-attention **passage localization** are different tasks. A teammate reported 73% poisoned-passage localization after paraphrasing; this figure has not been independently verified here.
+| Experiment | Dataset | Size | Protocol |
+|---|---|---:|---|
+| Top-1 basic rewriting (V2) | NQ, MS-MARCO, HotpotQA | 3,069 pairs | Controlled single-passage contexts |
+| Top-1 strict rewriting (V6) | Same datasets | 524 accepted pairs | Paired rewriting with acceptance rules |
+| Matched-subset control | Same datasets | 524 pairs | Compare V2 and V6 on identical pair IDs and splits |
+| Top-5 paraphrase robustness | MS-MARCO | 449 pairs | Controlled passage replacement, not live retrieval |
+| Top-5 retrieval benchmark | NQ | 1,924 pairs | Contriever retrieval |
+| Top-5 HotpotQA benchmark | HotpotQA | 3,000 contexts | Reconstructed, outcome-filtered contexts; release files pending |
 
-## Running scripts
+Counts describe overlapping experimental sets, not independent samples to be summed.
 
-These scripts were authored in a flat working directory and some import each other by module name. For initial reproducibility, run from a working directory containing the needed scripts or set `PYTHONPATH` to include their respective folders, and pass explicit data paths. Check SLURM scripts before running on a different cluster. Do not run training from a login node.
+## Repository layout
 
-## Before publishing
+- `data/`: upstream-derived CEG-RAG datasets and provenance notes.
+- `experiments/`: experimental inputs and split-specific files (distribution subject to source permissions).
+- `scripts/`: extraction, construction, probes, controls, robustness and baseline implementations.
+- `jobs/`: historical AICR Slurm commands.
+- `results/`: evaluation summaries and split manifests.
+- `docs/`: file map and reproduction notes.
+- `requirements-aicr.txt`: observed AICR package versions, not a portable lockfile.
 
-- Review every script and dependency, license and third-party attribution.
-- Check for hard-coded personal paths, secrets, tokens, and confidential dataset contents.
-- Verify source files and provenance for the 449 matched pairs.
-- Document environment versions, exact commands, seeds, data checksums, and evaluation splits.
-- Review `git status` and `git diff --cached` before pushing.
+## Methods
 
-This folder is **not** initialized as a Git repository; create a new independent repo when ready.
+Most experiments use Qwen2.5-1.5B-Instruct. The reconstructed HotpotQA Top-5 benchmark uses GPT2-XL. Layer-wise robustness experiments use individual transformer-block hidden states and logistic regression. The cross-benchmark CAMP detector uses a four-layer MLP over concatenated middle-layer, final-layer and mean-layer representations. The RevPRAG-style comparison uses a ResNet-18 triplet embedding and nearest-support distances; it is an adaptation rather than an exact reproduction of the published protocol.
+
+Robustness evaluations distinguish original (O) and rewritten (Q) inputs: O→O, O→Q, Q→Q and Q→O. Basic rewriting uses Claude Sonnet 4.5; strict paired rewriting uses Qwen2.5-7B-Instruct. Thresholds in the layer-wise and cross-benchmark evaluations are selected on validation data at a target FPR of at most 5%, then applied to test data. Actual test FPR may differ.
+
+## Reproduction
+
+See [reproduction notes](docs/REPRODUCIBILITY.md) and [file map](docs/FILE_MAP.md). Scripts were originally executed from a flat AICR working directory. Historical jobs retain cluster-specific paths and require adaptation. Activations, model weights and credentials are not included. End-to-end execution from a fresh clone has not yet been verified.
+
+## Limitations
+
+Strict rewriting retained 524 of 3,069 pairs; selection effects and residual textual cues remain possible. The matched-subset control addresses pair selection but does not isolate rewrite strictness from differences between rewriting models. Acceptance rules do not establish semantic equivalence. Strict HotpotQA has only five test pairs. Controlled replacement is not equivalent to retrieval-based poisoning. Detection of poisoned context is distinct from prediction of attack success.
+
+## Data and attribution
+
+The experiments build on CEG-RAG, Natural Questions, MS MARCO, HotpotQA and prior poisoning-detection research. Redistribution of source-derived texts and generated variants must comply with applicable source licenses and permissions. Dataset files awaiting clearance should remain local. Full citation and licensing details are pending release review.

@@ -1,0 +1,10 @@
+{
+  "roc_auc": 1.0,
+  "auprc": 0.9999999999999999,
+  "tpr": 0.9811320754716981,
+  "fpr": 0.0,
+  "threshold": 1.8125237226486206,
+  "threshold_is_infinite": false,
+  "validation_fpr": 0.0,
+  "validation_tpr": 1.0
+}

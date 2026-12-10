@@ -17,7 +17,7 @@ This repository (`context-integrity-probes`) contains research code, experimenta
 | Matched-subset control | Same datasets | 524 pairs | Compare V2 and V6 on identical pair IDs and splits |
 | Top-5 paraphrase robustness | MS-MARCO | 449 pairs | Controlled passage replacement, not live retrieval |
 | Top-5 retrieval benchmark | NQ | 1,924 pairs | Contriever retrieval |
-| Top-5 HotpotQA benchmark | HotpotQA | 3,000 contexts | Reconstructed, outcome-filtered contexts; release files pending |
+| Top-5 HotpotQA benchmark | HotpotQA | 3,000 contexts | Reconstructed, outcome-filtered contexts; benchmark results available locally |
 
 Counts describe overlapping experimental sets, not independent samples to be summed.
 

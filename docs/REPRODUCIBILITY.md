@@ -30,7 +30,7 @@ Original Top-1 inputs: `experiments/controlled_top1_surface/`. Basic rewrites: `
 - Top-1 cross-benchmark: `jobs/run_cross_benchmark_top1.sbatch`, seed 42, job 1967455.
 - MS-MARCO Top-5 cross-benchmark: job 1967415 (first complete run).
 - NQ Top-5: retrieval job 1971695, successful extraction/evaluation retry 1971764. Retry used Qwen/Qwen2.5-1.5B-Instruct, passage cap 650 characters, max input 4096 tokens, 1924 pairs. The initial extraction did not complete.
-- HotpotQA Top-5: Explorer job 12212532; original result files pending recovery.
+- HotpotQA Top-5: Explorer job 12212532; original result files recovered and archived locally.
 
 For the 449-pair cross-version extraction, the historical job uses `ceg_extract_attention_samepass.py`, Qwen/Qwen2.5-1.5B-Instruct, passage cap 650 characters and max input 2048 tokens. Original and rewritten text files have 898 contexts each. Passage-level alignment was checked; a tensor-level checksum audit was not performed.
 
@@ -42,4 +42,4 @@ Cross-benchmark evaluation uses a four-layer MLP and a RevPRAG-style ResNet-18 w
 
 ## Outstanding checks
 
-Fresh-clone smoke tests, full dependency and checkpoint revisions, exact V2 generation command, core probe result curation, HotpotQA artifact recovery, rejection-audit release scope, secret scanning and dataset licensing remain pending. This is a reproduction guide for historical experiments, not a claim of verified end-to-end reproducibility.
+Fresh-clone smoke tests, full dependency and checkpoint revisions, exact V2 generation command, rejection-audit release scope, secret scanning and dataset licensing remain pending. This is a reproduction guide for historical experiments, not a claim of verified end-to-end reproducibility.

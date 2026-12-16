@@ -48,3 +48,10 @@ Strict rewriting retained 524 of 3,069 pairs; selection effects and residual tex
 ## Data and attribution
 
 The experiments build on CEG-RAG, Natural Questions, MS MARCO, HotpotQA and prior poisoning-detection research. Redistribution of source-derived texts and generated variants must comply with applicable source licenses and permissions. Dataset files awaiting clearance should remain local. Full citation and licensing details are pending release review.
+
+## Research Materials
+
+- [Final Research Report (PDF)](docs/CAMP_Final_Report.pdf)
+- [Research Showcase Poster (PDF)](docs/CAMP_Research_Poster.pdf)
+
+Northeastern University — Research Capstone, Fall 2026.
